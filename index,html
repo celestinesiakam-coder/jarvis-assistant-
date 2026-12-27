@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050b16">
+<title>JARVIS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#030914;color:#dff8ff;font-family:Arial,sans-serif}
+header{text-align:center;padding:22px;border-bottom:1px solid #16466b}
+h1{color:#66dcff;letter-spacing:9px}
+header p{font-size:10px;letter-spacing:4px;color:#7199b5}
+main{max-width:650px;margin:auto;padding:18px}
+.status{text-align:center;color:#66dcff;letter-spacing:3px}
+.reactor{width:205px;height:205px;margin:35px auto;border:2px solid #35bfff;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 25px #168dff,inset 0 0 30px #168dff;animation:pulse 3s infinite}
+.core{width:75px;height:75px;border-radius:50%;background:#a6f5ff;box-shadow:0 0 35px 15px #168dff}
+@keyframes pulse{50%{box-shadow:0 0 45px #168dff,inset 0 0 45px #168dff}}
+.panel{background:#091a2b;border:1px solid #16476a;border-radius:13px;padding:17px;margin:16px 0}
+h2{font-size:12px;letter-spacing:3px;color:#66dcff}
+#chat{height:170px;overflow:auto;font-size:14px;line-height:1.6}
+input{width:100%;padding:13px;background:#030c18;color:white;border:1px solid #2877a0;border-radius:8px;margin:7px 0}
+button{background:#0b3554;color:#bcefff;border:1px solid #238fc1;padding:12px;border-radius:8px;margin:4px}
+.actions{display:flex;flex-wrap:wrap;gap:6px}
+.actions button{flex:1}
+small{color:#7899ae}
+</style>
+</head>
+<body>
+<header>
+<h1>J.A.R.V.I.S.</h1>
+<p>PERSONAL ASSISTANT SYSTEM</p>
+</header>
+<main>
+<div class="status" id="status">● SYSTEM STANDBY</div>
+<div class="reactor"><div class="core"></div></div>
+
+<section class="panel">
+<h2>COMMUNICATION</h2>
+<div id="chat">JARVIS: Good evening. Systems are online. How may I assist you?</div>
+<input id="message" placeholder="Type a message">
+<div class="actions">
+<button onclick="send()">SEND</button>
+<button onclick="listen()">🎙 MIC</button>
+<button onclick="speak()">🔊 SPEAK</button>
+</div>
+<small>AI connection will be added later.</small>
+</section>
+
+<section class="panel">
+<h2>SYSTEM MODULES</h2>
+<div class="actions">
+<button onclick="reminder()">⏰ REMINDERS</button>
+<button onclick="music()">♫ SPOTIFY</button>
+<button onclick="call()">☎ CALLS</button>
+</div>
+<p id="info">Systems awaiting configuration.</p>
+</section>
+
+<section class="panel">
+<h2>NEW REMINDER</h2>
+<input id="reminderText" placeholder="What should I remind you about?">
+<input id="reminderTime" type="datetime-local">
+<button onclick="saveReminder()">SAVE REMINDER</button>
+<div id="reminders"></div>
+<small>Reminders currently work while the page stays open.</small>
+</section>
+</main>
+
+<script>
+const chat=document.getElementById("chat");
+
+function addMessage(name,text){
+ const p=document.createElement("p");
+ p.textContent=name+": "+text;
+ chat.append(p);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function send(){
+ const input=document.getElementById("message");
+ const text=input.value.trim();
+ if(!text)return;
+ addMessage("YOU",text);
+ input.value="";
+ addMessage("JARVIS","Message received. My AI brain still needs connecting.");
+}
+
+function speak(){
+ const u=new SpeechSynthesisUtterance("Good evening. JARVIS systems are online.");
+ u.lang="en-GB";
+ u.rate=0.9;
+ speechSynthesis.speak(u);
+}
+
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert("Speech recognition unavailable in this browser.");return;}
+ const r=new SR();
+ r.lang="en-GB";
+ r.onstart=()=>document.getElementById("status").textContent="● LISTENING";
+ r.onresult=e=>document.getElementById("message").value=e.results[0][0].transcript;
+ r.onend=()=>document.getElementById("status").textContent="● SYSTEM STANDBY";
+ r.start();
+}
+
+function reminder(){
+ document.getElementById("info").textContent="Create a reminder below.";
+}
+
+function music(){
+ window.open("https://open.spotify.com/","_blank");
+}
+
+function call(){
+ document.getElementById("info").textContent="Calling service not connected yet.";
+}
+
+function saveReminder(){
+ const text=document.getElementById("reminderText").value.trim();
+ const time=document.getElementById("reminderTime").value;
+ if(!text||!time){alert("Enter a reminder and time.");return;}
+ const date=new Date(time);
+ if(date<=new Date()){alert("Choose a future time.");return;}
+ const p=document.createElement("p");
+ p.textContent="⏰ "+text+" — "+date.toLocaleString();
+ document.getElementById("reminders").append(p);
+ setTimeout(()=>alert("JARVIS REMINDER: "+text),Math.min(date-Date.now(),2147483647));
+ document.getElementById("reminderText").value="";
+ document.getElementById("reminderTime").value="";
+}
+
+document.getElementById("message").addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+</script>
+</body>
+</html>
